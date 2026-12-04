@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import csv
 import io
-import sqlite3
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -99,11 +98,16 @@ def test_a5_same_utc_timestamp_displays_tenant_local_dates(client):
     assert west["issued_local_datetime"] == "2026-01-10T21:30+08:00"
     assert east["issued_local_date"] == "2026-01-11"
     assert west["issued_local_date"] == "2026-01-10"
+    east_csv = client.get("/api/certificates/export.csv", headers=token("alice"))
+    west_csv = client.get("/api/certificates/export.csv", headers=token("bob"))
+    east_row = next(csv.DictReader(io.StringIO(east_csv.content.decode("utf-8-sig"))))
+    west_row = next(csv.DictReader(io.StringIO(west_csv.content.decode("utf-8-sig"))))
+    assert east_row["tenant_local_issue_date"] == "2026-01-11"
+    assert west_row["tenant_local_issue_date"] == "2026-01-10"
 
 
 def test_a6_export_100k_stable_and_list_works_while_cursor_is_open(client):
     # Build the specified load dataset in this isolated test database.
-    from scripts.generate_100k import main as _unused  # import verifies script is packaged
     import os
     import subprocess
     import sys
@@ -113,7 +117,6 @@ def test_a6_export_100k_stable_and_list_works_while_cursor_is_open(client):
     subprocess.run([sys.executable, str(root / "scripts" / "generate_100k.py"), "--tenant", "east", "--count", "100000"],
                    cwd=root, env=env, check=True, capture_output=True, text=True)
 
-    params = {"sort": "issued_at", "order": "asc", "page_size": 10}
     started = time.monotonic()
     first = client.get("/api/certificates/export.csv?sort=issued_at&order=asc", headers=token())
     first_elapsed = time.monotonic() - started

@@ -145,6 +145,10 @@ See `ai/` for the session index, decision-log scaffold, and completeness declara
 
 `written-answers.md` is intentionally left for the candidate to complete independently. The assessment brief prohibits AI assistance for all of Section 6, including translation and proofreading.
 
+## Validation status
+
+The backend acceptance suite was run successfully in the build environment. The frontend JSX syntax was checked, but a Vite production build could not be run in that environment because the React/Vite packages were not cached and outbound package installation was unavailable. Run the one-command startup or `npm install && npm run build` in `frontend/` on a network-enabled machine to complete the frontend build check.
+
 ## Git
 
 The repository is initialized with implementation commits. Before submission, review the complete history and create a final commit containing any candidate-owned changes and evidence exports. Do not submit this scaffold as if it were a timed interview transcript; the interview instructions require a complete, truthful record of the actual work session.
