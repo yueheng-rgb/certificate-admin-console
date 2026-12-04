@@ -1,0 +1,27 @@
+# AI Decision Log — candidate review required
+
+This file is a scaffold, not a claim that the native AI evidence has already been exported. Replace each bracketed field with the real session ID from the native export and the actual commit SHA. Keep decisions that genuinely occurred; do not invent an AI mistake.
+
+## Decision 1 — accepted implementation suggestion
+
+- Decision: Use FastAPI + SQLite for the assessment implementation, with explicit SQLite transactions and tenant-scoped queries.
+- Rationale: The assessment permits Python and SQLite; this keeps the product runnable with a small dependency footprint.
+- Session ID: [fill from native AI export]
+- Verification evidence: `tests/test_acceptance.py` (A1, A2, A3, A7); `README.md` data/concurrency notes.
+- Commit: [fill actual commit SHA]
+
+## Decision 2 — corrected/rejected implementation risk
+
+- Decision: Do not rely only on a frontend duplicate-submit disable. Enforce idempotency in the backend using a tenant-scoped key, request hash, transaction, and unique enrollment constraint.
+- Rationale: Clients can retry after timeouts or submit concurrently; correctness must be enforced server-side.
+- Session ID: [fill from native AI export]
+- Verification evidence: A2 concurrent retry and A3 key-misuse tests.
+- Commit: [fill actual commit SHA]
+
+## Decision 3 — scope/design tradeoff
+
+- Decision: Use SQLite WAL and batched streaming for the assessment's 100,000-row export, while documenting PostgreSQL as the production choice for higher write concurrency.
+- Rationale: SQLite is explicitly permitted and simplifies the one-command local assessment build; it is not presented as the final high-concurrency production database.
+- Session ID: [fill from native AI export]
+- Verification evidence: A6 100,000-row export test and list-read-while-export check.
+- Commit: [fill actual commit SHA]
